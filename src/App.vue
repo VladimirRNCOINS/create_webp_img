@@ -18,6 +18,13 @@
             <option value="g1">g1</option>
           </select>
         </div>
+        <div id="sharpen_toggle">
+          <label id="sharpen_toggle_label">
+            <input type="checkbox" id="sharpenFaceBack" v-model="sharpenFaceBack">
+            <span class="sharpen-switch"></span>
+            <span class="sharpen-label">резкость</span>
+          </label>
+        </div>
         <div id="btn_save">
           <a id="a_btn">
             <button @click.stop.prevent="download()" id="save_btn">
@@ -92,6 +99,7 @@ export default {
       coordXOneElement: null,
       coordYOneElement: null,
       elementSharpen: 7,
+      sharpenFaceBack: false,
 
       //settings for c1, g1 element
       element_c1: {
@@ -311,12 +319,7 @@ export default {
             this.ctxSettings.height = this.loadOneElementHeight
             ctx.drawImage(image[ind], parseInt(this.ctxSettings.dx), parseInt(this.ctxSettings.dy), parseInt(this.ctxSettings.width), parseInt(this.ctxSettings.height))
 
-            if (((this.localTargetElement.template == 'c3') && (ind == 1)) || ((this.localTargetElement.template == 'g3') && (ind == 1))) {
-                this.sharpen(ctx, this.ctxSettings.width+100, this.ctxSettings.height+100, this.elementSharpen * 0.1)
-            }
-            else {
-                this.sharpen(ctx, this.ctxSettings.width, this.ctxSettings.height, this.elementSharpen * 0.01)
-            }
+            this.applySlotSharpen(ctx, this.localTargetElement.template, ind)
         })
     },
     cleanupElementAfterExport(elem) {
@@ -392,6 +395,19 @@ export default {
                 console.error(error)
                 this.cleanupElementAfterExport(elem)
             })
+    },
+    applySlotSharpen(ctx, template, ind) {
+        if ((template == 'c3' || template == 'g3') && ind == 1) {
+            this.sharpen(ctx, this.ctxSettings.width + 100, this.ctxSettings.height + 100, this.elementSharpen * 0.1)
+            return
+        }
+        if ((template == 'c1' || template == 'g1') && ind == 0) {
+            this.sharpen(ctx, this.ctxSettings.width, this.ctxSettings.height, this.elementSharpen * 0.01)
+            return
+        }
+        if (this.sharpenFaceBack) {
+            this.sharpen(ctx, this.ctxSettings.width, this.ctxSettings.height, this.elementSharpen * 0.01)
+        }
     },
     sharpen(ctx, w, h, mix) {
         var weights = [0, -1, 0, -1, 5, -1, 0, -1, 0],
